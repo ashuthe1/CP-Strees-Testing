@@ -1,54 +1,53 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// Function to trim whitespace from both ends of a string
+// Compares two outputs line by line, ignoring whitespace at the ends of lines
+// and blank lines at the end of the file.
+// Exit code: 0 = match, 1 = mismatch, 2 = could not compare
+
 string trim(const string &str) {
     size_t first = str.find_first_not_of(" \n\r\t");
+    if (first == string::npos) return "";
     size_t last = str.find_last_not_of(" \n\r\t");
-    return (first == string::npos || last == string::npos) ? "" : str.substr(first, (last - first + 1));
+    return str.substr(first, last - first + 1);
 }
 
-void compare_files(const string &file1, const string &file2) {
-    ifstream f1(file1), f2(file2);
-    
-    // Check if the files opened successfully
-    if (!f1.is_open()) {
-        cerr << "Failed to open actual output file: " << file1 << endl;
-        return;
+vector<string> read_lines(const string &path) {
+    ifstream file(path);
+    if (!file.is_open()) {
+        cerr << "Failed to open file: " << path << endl;
+        exit(2);
     }
-    
-    if (!f2.is_open()) {
-        cerr << "Failed to open expected output file: " << file2 << endl;
-        return;
-    }
-
-    string line1, line2;
-    int line_number = 0;
-    bool files_are_identical = true;
-
-    while (getline(f1, line1) && getline(f2, line2)) {
-        line_number++;
-        if (trim(line1) != trim(line2)) {  // Compare trimmed lines
-            files_are_identical = false;
-            cout << "Mismatch at line " << line_number << ":\n";
-            cout << "Expected: " << trim(line2) << "\n";
-            cout << "Actual:   " << trim(line1) << "\n";
-        }
-    }
-
-    if (files_are_identical) {
-        cout << "Match\n";
-    } else {
-        cout << "Mismatch\n";
-    }
+    vector<string> lines;
+    string line;
+    while (getline(file, line)) lines.push_back(trim(line));
+    while (!lines.empty() && lines.back().empty()) lines.pop_back();
+    return lines;
 }
 
 int main(int argc, char* argv[]) {
     if (argc < 3) {
         cerr << "Usage: ./checker <actual_output> <expected_output>\n";
-        return 1;
+        return 2;
     }
-    
-    compare_files(argv[1], argv[2]);
-    return 0;
+
+    vector<string> actual = read_lines(argv[1]), expected = read_lines(argv[2]);
+    int mismatches = 0;
+
+    for (size_t i = 0; i < max(actual.size(), expected.size()); i++) {
+        string exp = i < expected.size() ? expected[i] : "<no more output>";
+        string act = i < actual.size() ? actual[i] : "<no more output>";
+        if (i < actual.size() && i < expected.size() && act == exp) continue;
+
+        if (++mismatches > 10) {
+            cout << "(more mismatches not shown)\n";
+            break;
+        }
+        cout << "Mismatch at line " << i + 1 << ":\n";
+        cout << "Expected: " << exp << "\n";
+        cout << "Actual:   " << act << "\n";
+    }
+
+    cout << (mismatches ? "Mismatch\n" : "Match\n");
+    return mismatches ? 1 : 0;
 }

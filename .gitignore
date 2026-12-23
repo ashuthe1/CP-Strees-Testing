@@ -1,20 +1,23 @@
-# Ignore logs and tests sub-directories
+.DS_Store
+
+# Logs and tests, created on each run
 logs/checker_logs/*
 logs/test_logs/*
-migrations/stress-tests*
-
 tests/input/*
 tests/actual_output/*
 tests/expected_output/*
+tests/failed/
+migrations/stress-tests*
 
+# Compiled programs
 code/exec/*
+code/a.out
+code/solution
+code/bruteforce
+code/test_gen
+code/checker
+code/anypossible_validator
+*.dSYM/
 
-# Exclude .gitkeep files from being ignored
-!logs/.gitkeep
-!logs/checker_logs/.gitkeep
-!logs/test_logs/.gitkeep
-!tests/input/.gitkeep
-!tests/actual_output/.gitkeep
-!tests/expected_output/.gitkeep
-!code/exec/.gitkeep
-!migrations/.gitkeep
+# Keep the empty folders
+!.gitkeep

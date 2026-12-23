@@ -1,75 +1,41 @@
 #!/bin/bash
+# Copies code/solution.cpp to migrations/codes/<tag>.cpp, then commits and pushes that file.
+# The second line of solution.cpp must look like: // tag: leetcode/find_max_path
+#
+# Usage: code-migrate.sh [--no-push]
 
-# Set your paths
-SRC_DIR="/home/ashuthe1/cp/code"
-CODE_TRAVEL_DIR="/home/ashuthe1/cp/migrations/codes"
-REPO_DIR="/home/ashuthe1/cp"  # Path to the root of the Local Git repository
+die() { echo "Error: $*" >&2; exit 1; }
 
-# Navigate to the source directory
-cd "$SRC_DIR" || exit 1
+case "$1" in
+    "") push=1 ;;
+    --no-push) push=0 ;;
+    *) die "unknown option '$1'. Usage: code-migrate.sh [--no-push]" ;;
+esac
 
-# Extract the second line from solution.cpp
-SECOND_LINE=$(sed -n '2p' solution.cpp)
+# Go to the repository root
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
-# Ensure a valid second line is extracted
-if [[ -z "$SECOND_LINE" ]]; then
-  echo "No second line found in solution.cpp. Exiting."
-  exit 1
+tag=$(sed -n '2s/.*tag: *\([^[:space:]]*\).*/\1/p' code/solution.cpp)
+[ -n "$tag" ] || die "line 2 of code/solution.cpp has no tag. Example: // tag: leetcode/find_max_path"
+case "/$tag/" in
+    */../*|*//*) die "invalid tag '$tag'" ;;
+esac
+
+if grep -qE '^(<<<<<<<|>>>>>>>)' code/solution.cpp; then
+    die "code/solution.cpp has merge conflict markers. Resolve them first."
 fi
 
-# Extract the value after "tag:" in the second line
-TAG_VALUE=$(echo "$SECOND_LINE" | sed -n 's/.*tag: *\([^ ]*\).*/\1/p')
+target="migrations/codes/$tag.cpp"
+mkdir -p "$(dirname "$target")"
+cp code/solution.cpp "$target" || exit 1
+echo "Copied to $target"
 
-# Ensure a valid tag value is extracted
-if [[ -z "$TAG_VALUE" ]]; then
-  echo "No valid tag value found in the second line. Exiting."
-  exit 1
+git add -- "$target" || exit 1
+if git diff --cached --quiet -- "$target"; then
+    echo "No changes to commit."
+    exit 0
 fi
 
-# Debugging: Print the extracted tag value
-echo "Extracted tag value: '$TAG_VALUE'"
-
-# Step 1: Extract the last word after the last '/'
-FILE_NAME=$(echo "$TAG_VALUE" | awk -F'/' '{print $NF}')
-
-# Ensure the file name is non-empty
-if [[ -z "$FILE_NAME" ]]; then
-  echo "File name could not be extracted. Exiting."
-  exit 1
-fi
-
-# Debugging: Print the extracted file name
-echo "Extracted file name: '$FILE_NAME'"
-
-# Step 2: Extract the folder structure (everything before the last '/')
-FOLDER_STRUCTURE=$(echo "$TAG_VALUE" | sed "s|/$FILE_NAME||")
-
-# Debugging: Print the folder structure
-echo "Folder structure: '$FOLDER_STRUCTURE'"
-
-# Step 3: Create the nested folder structure inside the target directory
-FINAL_FOLDER="$CODE_TRAVEL_DIR/$FOLDER_STRUCTURE"
-mkdir -p "$FINAL_FOLDER"
-
-# Debugging: Print the final folder path
-echo "Final folder path: '$FINAL_FOLDER'"
-
-# Add `.cpp` to the file name
-FILE_NAME="${FILE_NAME}.cpp"
-
-# Full path for the new file
-NEW_FILE_PATH="$FINAL_FOLDER/$FILE_NAME"
-
-# Debugging: Print the final file path
-echo "Final file path: '$NEW_FILE_PATH'"
-
-# Step 4: Copy the solution.cpp to the new file location
-cp solution.cpp "$NEW_FILE_PATH"
-
-# Navigate back to the repository directory
-cd "$REPO_DIR" || exit 1
-
-# Step 5: Add the new file to git and commit the changes
-git add "."
-git commit -m "Added $FILE_NAME from solution.cpp to $FOLDER_STRUCTURE folder"
-git push origin main
+# Commit only this file, even if other files are staged
+git commit -m "Added $(basename "$target") from solution.cpp to $(dirname "$tag") folder" -- "$target" || exit 1
+if [ $push = 1 ]; then git push origin HEAD; fi

@@ -1,61 +1,43 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-<<<<<<< HEAD
-const int maxN = 300;
-const int maxV = 1e9;
+// Usage: ./test_gen <num_tests> <seed>
+// Writes tests/input/test_<i>.txt. The same seed always gives the same tests.
+
+// Keep these small: failing cases stay readable and the bruteforce stays fast.
+const int maxN = 6, maxM = 6;
+const int maxVal = 20;
+
+mt19937_64 rng;
+
+// Random integer in [lo, hi]
+long long rnd(long long lo, long long hi) {
+    return uniform_int_distribution<long long>(lo, hi)(rng);
+}
+
+// Edit this function for each problem
 string generate_test() {
-    int n = rand()%maxN + 1;
-=======
-const int maxN = 100000, maxM = 100000;
-const int maxVal = 10000000;
-string generate_test() {
-    int n = rand()%maxN + 1;  // Number of integers between 1 and 100
-    int m = rand()%maxN + 1;
->>>>>>> b46894dac8abad38ee97bf93025db05a00383850
-    // int k = rand()%n;
-    // if(k == 0) k++;
-    if(n < 3) n = 10;
+    int n = rnd(1, maxN);
+    int m = rnd(1, maxM);
     stringstream ss;
-<<<<<<< HEAD
-    ss << n << "\n";
-    // ss << "1";
-    for(int i = 0; i < n; i++) {
-        int cur = rand()%maxV + 1;
-        ss << cur;
-        if(i != n-1) ss << " ";
-=======
-    // ss << n << " " << k << "\n";
     ss << n << " " << m << "\n";
-    for(int i = 0; i < n; i++) {
-        ss << rand()%maxVal + 1 << " ";
->>>>>>> b46894dac8abad38ee97bf93025db05a00383850
-    }
-    ss << "\n";
-    for(int i = 0; i < m; i++) {
-        ss << rand()%maxVal + 1 << " ";
-    }
-    ss << "\n";
+    for(int i = 0; i < n; i++) ss << rnd(1, maxVal) << " \n"[i == n-1];
+    for(int i = 0; i < m; i++) ss << rnd(1, maxVal) << " \n"[i == m-1];
     return ss.str();
 }
 
 int main(int argc, char* argv[]) {
-    srand(time(0));
+    int num_tests = argc > 1 ? stoi(argv[1]) : 10;
+    unsigned long long seed = argc > 2 ? stoull(argv[2]) : random_device{}();
+    rng.seed(seed);
 
-    // Default number of test cases
-    int num_tests = 10;
-
-    // Update num_tests if an argument is provided
-    if (argc > 1) {
-        num_tests = stoi(argv[1]);
-    }
-
-    // Generate the specified number of test cases
     for (int i = 0; i < num_tests; i++) {
         ofstream outfile("../tests/input/test_" + to_string(i) + ".txt");
         outfile << generate_test();
-        outfile.close();
+        if (!outfile) {
+            cerr << "Failed to write test " << i << "\n";
+            return 1;
+        }
     }
-
     return 0;
 }

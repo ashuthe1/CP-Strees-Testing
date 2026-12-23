@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Paths below are relative to scripts/
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
 # Define the source directories and the target history directory
 LOGS_DIR="../logs"
 TESTS_DIR="../tests"
@@ -14,10 +17,15 @@ NC='\033[0m'  # No Color
 
 # Function to display help
 show_help() {
-    echo "Usage: ./migrate.sh [--clear]"
+    echo "Usage: ./test-migrate.sh [--clear]"
     echo "Options:"
     echo "  --clear    Clear all contents of the history folder before migration"
 }
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    show_help
+    exit 0
+fi
 
 # Check for the --clear flag
 if [[ "$1" == "--clear" ]]; then

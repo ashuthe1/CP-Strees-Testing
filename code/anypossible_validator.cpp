@@ -73,14 +73,21 @@ int main(int argc, char* argv[]) {
     }
 
     int l1, r1, l, r;
-    output_file >> l1 >> r1 >> l >> r;
+    if (!(output_file >> l1 >> r1 >> l >> r)) {
+        cout << "Wrong Answer: missing or malformed output\n";
+        return 1;
+    }
+    if (l < 1 || r < l || r > n) {
+        cout << "Wrong Answer: range out of bounds\n";
+        return 1;
+    }
 
     string cur = "";
     cur = s.substr(l-1, r - l + 1);
 
     string curXor = xorOfString(s, cur);
     if(curXor != maxXor) {
-        cout << "Wrong Aswer\n";
+        cout << "Wrong Answer\n";
         cout << "Exp: " << maxXor << "\n";
         cout << "Got: " << curXor << "\n";
         return 1;
