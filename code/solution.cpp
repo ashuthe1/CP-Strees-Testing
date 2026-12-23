@@ -75,7 +75,7 @@ void AshutoshGautam() {
 signed main() {
     ios_base::sync_with_stdio(0); cin.tie(0); cout.tie(0);
     int testCases = 1;
-    // cin >> testCases; 
+    cin >> testCases; 
 
     for(int testCase = 1; testCase <= testCases ; testCase++)  
         AshutoshGautam(); // Ping me for solving any issue

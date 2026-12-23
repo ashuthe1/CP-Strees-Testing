@@ -22,7 +22,7 @@ The scripts use the newest `g++-N` on Mac and `g++` on Linux. To use another com
 
 1. Write your solution in `code/solution.cpp`.
 2. Write a slow but correct one in `code/bruteforce.cpp`.
-3. Edit `generate_test()` in `code/test_gen.cpp` to match the problem's input. Keep the limits small.
+3. Edit `generate_test()` in `code/test_gen.cpp` to match the problem's input. Keep the limits small. The generator prints the number of test cases (1) as the first line. Set `testCases` to 0 if the problem doesn't have that line.
 4. Run, from any folder:
 
 ```bash

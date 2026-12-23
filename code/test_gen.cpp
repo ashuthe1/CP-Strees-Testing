@@ -8,6 +8,10 @@ using namespace std;
 const int maxN = 6, maxM = 6;
 const int maxVal = 20;
 
+// Test cases per file, printed as the first line.
+// Set to 0 if the problem has no test case count: prints one case and no count.
+const int testCases = 1;
+
 mt19937_64 rng;
 
 // Random integer in [lo, hi]
@@ -15,7 +19,7 @@ long long rnd(long long lo, long long hi) {
     return uniform_int_distribution<long long>(lo, hi)(rng);
 }
 
-// Edit this function for each problem
+// Edit this function for each problem. It makes one test case, without the count.
 string generate_test() {
     int n = rnd(1, maxN);
     int m = rnd(1, maxM);
@@ -33,7 +37,8 @@ int main(int argc, char* argv[]) {
 
     for (int i = 0; i < num_tests; i++) {
         ofstream outfile("../tests/input/test_" + to_string(i) + ".txt");
-        outfile << generate_test();
+        if (testCases > 0) outfile << testCases << "\n";
+        for (int t = 0; t < max(testCases, 1); t++) outfile << generate_test();
         if (!outfile) {
             cerr << "Failed to write test " << i << "\n";
             return 1;
